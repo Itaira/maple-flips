@@ -1,0 +1,9 @@
+.env
+data/
+reports/
+tests/
+docs/
+*.command
+__pycache__/
+node_modules/
+.env.local

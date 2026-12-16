@@ -1,0 +1,9 @@
+{
+  "name": "maple-flips",
+  "private": true,
+  "dependencies": {
+    "@vercel/blob": "^2.9.0",
+    "@vercel/functions": "^3.0.0",
+    "@vercel/schedules": "^0.0.3"
+  }
+}

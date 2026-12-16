@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Maple Flips title cards</title>
+<style>
+@font-face { font-family: "Pixelify Sans"; font-weight: 400 700;
+  src: url("file:///Users/itai/claude-projects/maple/web/node_modules/@fontsource-variable/pixelify-sans/files/pixelify-sans-latin-wght-normal.woff2") format("woff2-variations"); }
+@font-face { font-family: "Figtree"; font-weight: 300 900;
+  src: url("file:///Users/itai/claude-projects/maple/web/node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2") format("woff2-variations"); }
+:root { --night: #15101d; --plate: #201829; --edge: #3a2d47; --text: #f6efe6; --muted: #b3a6bd; --maple: #ff7a45; --meso: #ffc94d; --sky: #66d4e8; --up: #7be3a8; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1440px; height: 810px; overflow: hidden; background: var(--night); color: var(--text); font: 400 20px/1.4 "Figtree", sans-serif; -webkit-font-smoothing: antialiased; }
+body { background: radial-gradient(1100px 620px at 50% 46%, #2a1a3d 0%, #1b1326 55%, var(--night) 100%); }
+.paused * { animation-play-state: paused !important; }
+.card { position: absolute; inset: 0; display: none; place-items: center; }
+body[data-card="intro"] #intro, body[data-card="outro"] #outro { display: grid; }
+canvas.glow { position: absolute; left: 50%; top: 46%; translate: -50% -50%; image-rendering: pixelated; width: 1280px; height: 720px;
+  opacity: 0; animation: glow-in 1.4s steps(7) .1s forwards, breathe 4s ease-in-out 1.5s infinite alternate; }
+@keyframes glow-in { to { opacity: .9; } }
+@keyframes breathe { from { opacity: .9; scale: 1; } to { opacity: .65; scale: 1.04; } }
+.stack { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 22px; }
+.leaf { display: grid; grid-template-columns: repeat(9, 14px); grid-auto-rows: 14px; gap: 0; color: var(--maple); filter: drop-shadow(0 6px 0 rgb(8 5 12 / .55)); }
+.leaf i { display: block; width: 14px; height: 14px; }
+.leaf i.on { background: currentColor; opacity: 0; scale: 0; animation: px .32s steps(3) forwards; }
+.leaf i.on.hi { background: #ffb08a; }
+@keyframes px { to { opacity: 1; scale: 1; } }
+.eyebrow { font: 800 15px/1 "Figtree"; letter-spacing: .32em; text-transform: uppercase; color: var(--maple); opacity: 0; animation: up .7s cubic-bezier(.2,.8,.2,1) forwards; }
+h1 { font: 700 132px/1 "Pixelify Sans"; letter-spacing: .01em; font-variant-ligatures: none; display: flex; gap: 0; text-shadow: 0 7px 0 rgb(8 5 12 / .6); }
+h1 span { display: inline-block; opacity: 0; translate: 0 26px; animation: letter .5s steps(5) forwards; }
+h1 .sp { width: .32em; }
+h1 .gold { color: var(--meso); }
+#outro h1 { font-size: 98px; }
+@keyframes letter { to { opacity: 1; translate: 0 0; } }
+.tag { font: 500 27px/1.35 "Figtree"; color: var(--muted); max-width: 900px; opacity: 0; animation: up .8s cubic-bezier(.2,.8,.2,1) forwards; }
+.tag b { color: var(--text); font-weight: 700; }
+@keyframes up { from { opacity: 0; translate: 0 18px; } to { opacity: 1; translate: 0 0; } }
+.chips { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+.chip { font: 700 19px/1 "Figtree"; padding: 13px 20px; background: var(--plate); color: var(--text); border: 2px solid var(--edge);
+  clip-path: polygon(4px 0, calc(100% - 4px) 0, calc(100% - 4px) 2px, calc(100% - 2px) 2px, calc(100% - 2px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px), calc(100% - 2px) calc(100% - 2px), calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 4px), 0 calc(100% - 4px), 0 4px, 2px 4px, 2px 2px, 4px 2px);
+  opacity: 0; animation: pop .45s steps(4) forwards; }
+.chip em { font-style: normal; color: var(--meso); margin-right: 8px; }
+@keyframes pop { from { opacity: 0; scale: .7; } to { opacity: 1; scale: 1; } }
+.credit { position: absolute; bottom: 38px; left: 0; right: 0; text-align: center; font: 500 15px/1.5 "Figtree"; color: #8d7f99; opacity: 0; animation: up .8s ease forwards; }
+.credit a { color: var(--sky); text-decoration: none; }
+.ember { position: absolute; width: 8px; height: 8px; background: var(--meso); opacity: 0; animation: rise linear infinite; }
+@keyframes rise { 0% { opacity: 0; translate: 0 0; } 15% { opacity: .85; } 80% { opacity: .5; } 100% { opacity: 0; translate: var(--dx) -340px; } }
+.price { font: 700 46px/1 "Pixelify Sans"; color: var(--meso); display: flex; align-items: center; gap: 22px; opacity: 0; animation: pop .5s steps(5) forwards; font-variant-ligatures: none; text-shadow: 0 5px 0 rgb(8 5 12 / .6); }
+.price .arrow { color: var(--muted); }
+.price .gain { font: 800 24px/1 "Figtree"; color: var(--up); text-shadow: none; }
+</style>
+</head>
+<body class="paused">
+<canvas class="glow" width="320" height="180"></canvas>
+<div class="embers"></div>
+
+<section class="card" id="intro">
+  <div class="stack">
+    <div class="leaf" data-delay="0.15"></div>
+    <p class="eyebrow" style="animation-delay:.75s">MapleStory Classic · Free Market</p>
+    <h1 data-delay="0.9">Maple <span class="gold">Flips</span></h1>
+    <p class="tag" style="animation-delay:1.75s">Find the <b>best flips</b> in the Free Market:<br>what to buy, where to sell, and how much you'll make.</p>
+  </div>
+</section>
+
+<section class="card" id="outro">
+  <div class="stack">
+    <div class="leaf" data-delay="0.1"></div>
+    <h1 data-delay="0.55">Buy <span class="gold">low.</span>&nbsp;List <span class="gold">smart.</span></h1>
+    <div class="price" style="animation-delay:1.45s"><span>31,818</span><span class="arrow">→</span><span>40,000</span><span class="gain">+6,982 each</span></div>
+    <div class="chips">
+      <span class="chip" style="animation-delay:1.9s"><em>★</em>Top picks</span>
+      <span class="chip" style="animation-delay:2.02s"><em>✦</em>Fresh steals</span>
+      <span class="chip" style="animation-delay:2.14s"><em>▲</em>Rising items</span>
+      <span class="chip" style="animation-delay:2.26s"><em>◎</em>Best room &amp; channel</span>
+    </div>
+    <p class="tag" style="animation-delay:2.6s; margin-top: 14px">Your <b>Free Market</b> sidekick</p>
+  </div>
+  <p class="credit" style="animation-delay:3s">Prices from maplestory.market · Estimates, not guarantees · Not affiliated with Nexon</p>
+</section>
+
+<script>
+const card = location.hash.slice(1) || 'intro';
+document.body.dataset.card = card;
+const root = document.getElementById(card);
+
+// Pixel maple leaf, same grid as the site's logo; pixels pop in top to bottom.
+const LEAF = ["....#....", "...###...", ".#.###.#.", "###.#.###", ".#######.", "..#####..", "...###...", "....#....", "....#...."];
+const leafEl = root.querySelector('.leaf');
+const d0 = parseFloat(leafEl.dataset.delay);
+LEAF.forEach((line, y) => [...line].forEach((c, x) => {
+  const i = document.createElement('i');
+  if (c === '#') { i.className = 'on' + ((x + y) % 5 === 0 ? ' hi' : ''); i.style.animationDelay = (d0 + y * 0.045 + Math.abs(x - 4) * 0.02) + 's'; }
+  leafEl.appendChild(i);
+}));
+
+// Headline letters step up one by one.
+const h1 = root.querySelector('h1');
+const hd = parseFloat(h1.dataset.delay);
+let k = 0;
+const split = node => [...node.childNodes].forEach(n => {
+  if (n.nodeType === 3) {
+    const frag = document.createDocumentFragment();
+    [...n.textContent].forEach(ch => {
+      const s = document.createElement('span');
+      if (ch === ' ' || ch === ' ') { s.className = 'sp'; s.innerHTML = '&nbsp;'; } else s.textContent = ch;
+      s.style.animationDelay = (hd + k++ * 0.05) + 's';
+      frag.appendChild(s);
+    });
+    n.replaceWith(frag);
+  } else if (n.nodeType === 1) {
+    if (n.classList.contains('gold')) { const t = n.textContent; n.textContent = ''; n.appendChild(document.createTextNode(t)); split(n); n.style.opacity = 1; n.style.translate = '0 0'; n.style.animation = 'none'; }
+  }
+});
+split(h1);
+
+// Dithered warm glow (4x4 Bayer), like the plates' halo on the site.
+const cv = document.querySelector('canvas.glow'), cx = cv.getContext('2d');
+const B = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
+for (let y = 0; y < cv.height; y++) for (let x = 0; x < cv.width; x++) {
+  const dx = (x - cv.width / 2) / (cv.width * 0.42), dy = (y - cv.height / 2) / (cv.height * 0.42);
+  const r = Math.sqrt(dx * dx + dy * dy);
+  const v = Math.max(0, 1 - r) ** 1.6;
+  const th = (B[y % 4][x % 4] + 0.5) / 16;
+  if (v * 0.55 > th) { cx.fillStyle = v > 0.62 ? 'rgba(255,201,77,.22)' : 'rgba(255,122,69,.20)'; cx.fillRect(x, y, 1, 1); }
+}
+
+// Rising embers (meso-gold pixels).
+const em = document.querySelector('.embers');
+for (let i = 0; i < 26; i++) {
+  const e = document.createElement('i');
+  e.className = 'ember';
+  const s = [4, 6, 8][i % 3];
+  Object.assign(e.style, { left: (8 + (i * 37) % 84) + '%', top: (55 + (i * 23) % 40) + '%', width: s + 'px', height: s + 'px',
+    animationDuration: (5 + (i % 5)) + 's', animationDelay: (-(i * 0.73) % 6) + 's', background: i % 4 === 0 ? 'var(--maple)' : i % 4 === 1 ? 'var(--sky)' : 'var(--meso)' });
+  e.style.setProperty('--dx', ((i % 7) - 3) * 14 + 'px');
+  em.appendChild(e);
+}
+</script>
+</body>
+</html>

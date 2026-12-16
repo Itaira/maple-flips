@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Maple Flips</title>
+  <script type="module" crossorigin>(function(){const t=document.createElement("link").relList;if(t&&t.supports&&t.supports("modulepreload"))return;for(const r of document.querySelectorAll('link[rel="modulepreload"]'))i(r);new MutationObserver(r=>{for(const n of r)if(n.type==="childList")for(const o of n.addedNodes)o.tagName==="LINK"&&o.rel==="modulepreload"&&i(o)}).observe(document,{childList:!0,subtree:!0});function a(r){const n={};return r.integrity&&(n.integrity=r.integrity),r.referrerPolicy&&(n.referrerPolicy=r.referrerPolicy),r.crossOrigin==="use-credentials"?n.credentials="include":r.crossOrigin==="anonymous"?n.credentials="omit":n.credentials="same-origin",n}function i(r){if(r.ep)return;r.ep=!0;const n=a(r);fetch(r.href,n)}})();const l=e=>e==null;function s(e){return l(e)?"–":Math.abs(e)>=1e6?(e/1e6).toFixed(Math.abs(e)>=1e7?1:2)+"m":Math.abs(e)>=100?Math.round(e).toLocaleString("en-US"):String(+e.toFixed(2))}const u={flips:[],watch:[],rising:[],deals:[],steals:[],scanned:0},d=e=>e.change??e.trend_24h,f=(e,t)=>e.categories[t]??u;function p(e){return e.find(t=>t.signals.includes("wide spread")&&!t.signals.includes("falling")&&!t.signals.includes("oversupplied")&&(d(t)??0)>=-.05)}class h extends Error{limit=!0}async function m(){const e=await fetch("/api/market"),t=await e.json();if(!e.ok)throw t.limit?new h("The API's hourly limit is used up, so prices will update shortly."):new Error(t.error||"Couldn't load the data.");return t}const c=document.getElementById("app");m().then(e=>{const t=p(f(e,"cash").flips);c.textContent=t?`Top pick: ${t.name} ${s(t.buy)} → ${s(t.list_price)}`:"No pick"}).catch(e=>c.textContent=e.message);</script>
+</head>
+<body>
+  <div id="app"></div>
+</body>
+</html>

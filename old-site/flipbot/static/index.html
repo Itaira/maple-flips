@@ -1,0 +1,1076 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Maple Flips</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9' shape-rendering='crispEdges'%3E%3Crect width='9' height='9' fill='%23000'/%3E%3Cpath fill='%23e8432f' d='M4 0h1v1H4zM3 1h3v1H3zM1 2h1v1H1zM3 2h3v1H3zM7 2h1v1H7zM0 3h3v1H0zM4 3h1v1H4zM6 3h3v1H6zM1 4h7v1H1zM2 5h5v1H2zM3 6h3v1H3zM4 7h1v2H4z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: dark;
+  --black: #0a0606;
+  --card: #140c0b;
+  --raised: #211514;
+  --hover: #2c1c1a;
+  --line: rgb(255 224 218 / .09);
+  --line-strong: rgb(255 224 218 / .18);
+  --white: #f7f3f1;
+  --soft: #bdb2ae;
+  --dim: #948986;
+  --maple: #e8432f;      /* the maple leaf's red, for the site's own chrome, never for prices */
+  --maple-soft: rgb(232 67 47 / .14);
+  --up: #5fd6a0;
+  --down: #ff8a80;
+  --ember: #ff6a2b;
+  --sans: "Geist", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --ease: cubic-bezier(.2, .7, .1, 1);
+}
+* { box-sizing: border-box; }
+html { background: var(--black); scroll-behavior: smooth; }
+body { margin: 0; background:
+    radial-gradient(1100px 560px at 78% -140px, rgb(232 67 47 / .17), transparent 70%),
+    radial-gradient(900px 520px at -10% 38%, rgb(232 67 47 / .06), transparent 70%),
+    var(--black);
+  background-attachment: fixed; color: var(--white); font: 400 15px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+button, input { font: inherit; color: inherit; }
+* { cursor: var(--glove, auto); }
+*:active { cursor: var(--glove-press, var(--glove, auto)); }
+input[type=search] { cursor: text; }
+a { color: inherit; }
+::selection { background: rgb(232 67 47 / .45); color: #fff; }
+:focus-visible { outline: 2px solid var(--white); outline-offset: 3px; }
+.shell { max-width: 1320px; margin: 0 auto; padding: 0 40px; }
+
+/* Nav */
+.nav { position: sticky; top: 0; z-index: 5; background: rgb(10 6 6 / .72); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); border-bottom: 1px solid transparent; transition: border-color .3s; }
+.nav.stuck { border-color: var(--line); }
+.nav .shell { display: flex; align-items: center; gap: 28px; height: 68px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 500; letter-spacing: -0.01em; white-space: nowrap; }
+.brand svg { width: 22px; height: 22px; display: block; color: var(--maple); filter: drop-shadow(0 0 10px rgb(232 67 47 / .45)); }
+.tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; padding: 3px; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { background: none; border: 0; border-radius: 99px; padding: 6px 13px; color: var(--soft); font-size: 14px; white-space: nowrap; transition: color .2s, background .2s; }
+.tab:hover { color: var(--white); }
+.tab[aria-selected="true"] { color: var(--white); background: var(--maple-soft); box-shadow: inset 0 0 0 1px rgb(232 67 47 / .35); }
+.status { color: var(--dim); font-size: 13px; white-space: nowrap; text-align: right; line-height: 1.3; }
+.status small { display: block; font: 400 11px var(--mono); color: var(--dim); }
+.pill { display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 99px; padding: 10px 18px; font-size: 14px; font-weight: 500; text-decoration: none; white-space: nowrap; transition: transform .25s var(--ease), background .2s; }
+.pill:active { transform: scale(.97); }
+.pill.primary { background: var(--maple); color: #fff; box-shadow: 0 6px 24px -8px rgb(232 67 47 / .7); }
+.pill.primary:hover { background: #f0543f; }
+.pill.ghost { background: var(--raised); color: var(--white); }
+.pill.ghost:hover { background: var(--hover); }
+.pill[disabled] { opacity: .6; }
+
+/* Hero */
+.banners { padding-top: 12px; }
+.banner { border: 1px solid var(--line-strong); border-radius: 14px; padding: 10px 16px; margin-bottom: 8px; color: var(--soft); font-size: 14px; }
+.hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 40px; align-items: center; min-height: min(620px, calc(100vh - 68px)); padding: 28px 0 48px; }
+.eyebrow { display: inline-flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 99px; padding: 5px 14px 5px 6px; font-size: 13px; color: var(--soft); margin-bottom: 26px; }
+.eyebrow b { font-weight: 500; font-size: 12px; color: #ff6e5a; background: var(--maple-soft); border-radius: 99px; padding: 2px 9px; }
+h1 { font-size: clamp(38px, 5.2vw, 72px); line-height: 1.04; font-weight: 400; letter-spacing: -0.035em; margin: 0; }
+h1 .quiet { color: var(--dim); }
+h1 .word { display: inline-block; white-space: pre; }
+.hero.enter h1 .word { animation: focus-in .9s var(--ease) both; animation-delay: calc(var(--i) * 55ms); }
+@keyframes focus-in { from { opacity: 0; filter: blur(14px); transform: translateY(.14em); } to { opacity: 1; filter: blur(0); transform: none; } }
+.lede { color: var(--soft); font-size: 18px; max-width: 520px; margin: 22px 0 28px; letter-spacing: -0.005em; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.stats { display: flex; gap: 44px; flex-wrap: wrap; margin-top: 44px; }
+.stat b { display: block; font-weight: 400; font-size: 18px; font-variant-numeric: tabular-nums; }
+.stat span { color: var(--dim); font-size: 13px; }
+.halo { position: relative; aspect-ratio: 1; width: 100%; max-width: 500px; justify-self: end; }
+.halo canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.halo img { position: absolute; left: 50%; top: 50%; width: 36%; height: 36%; transform: translate(-50%, -50%); object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 18px 30px rgb(0 0 0 / .6)); }
+.hero.enter .halo img { animation: icon-in 1.1s var(--ease) both; }
+@keyframes icon-in { from { opacity: 0; transform: translate(-50%, -46%) scale(.88); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+
+/* Sections */
+section { padding-bottom: 72px; }
+.section-head { display: flex; align-items: flex-end; gap: 20px; flex-wrap: wrap; margin-bottom: 22px; }
+h2 { font-size: clamp(28px, 3vw, 40px); line-height: 1.1; font-weight: 400; letter-spacing: -0.03em; margin: 0; }
+section > .section-head h2::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 14px; vertical-align: .32em; background: var(--maple); box-shadow: 0 0 12px rgb(232 67 47 / .6); }
+.caption { color: var(--dim); font-size: 14px; margin-top: 6px; }
+.tools { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.search { background: var(--raised); border: 1px solid transparent; border-radius: 99px; padding: 9px 16px; width: 200px; font-size: 14px; }
+.search::placeholder { color: var(--dim); }
+.search:focus { outline: 0; border-color: rgb(232 67 47 / .5); }
+.toggle { background: none; border: 1px solid var(--line-strong); border-radius: 99px; padding: 9px 16px; font-size: 14px; color: var(--soft); white-space: nowrap; transition: background .2s, color .2s; }
+.toggle:hover { color: var(--white); }
+.toggle[aria-pressed="true"] { background: var(--maple-soft); color: var(--white); border-color: rgb(232 67 47 / .55); }
+
+/* Flips table */
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th { font: 400 12px var(--mono); color: var(--dim); text-align: right; padding: 0; white-space: nowrap; border-bottom: 1px solid var(--line-strong); }
+th button { background: none; border: 0; padding: 10px 12px; color: inherit; font: inherit; width: 100%; text-align: inherit; white-space: nowrap; transition: color .2s; }
+th button:hover, th[aria-sort] button { color: var(--white); }
+th.left, td.left { text-align: left; }
+th.static span { display: block; padding: 10px 12px; }
+td { padding: 13px 12px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; color: var(--soft); transition: background .2s; }
+tbody tr:hover td { background: rgb(232 67 47 / .06); }
+tbody tr:hover td:first-child { border-radius: 10px 0 0 10px; }
+tbody tr:hover td:last-child { border-radius: 0 10px 10px 0; }
+tbody tr:hover .arrow { opacity: 1; transform: none; }
+table.enter tbody tr { animation: rise .6s var(--ease) both; animation-delay: calc(var(--i) * 28ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.rank { font: 400 12px var(--mono); color: var(--dim); width: 34px; padding-right: 0; }
+.item { display: flex; align-items: center; gap: 14px; min-width: 250px; }
+.item img, .item .blank { width: 40px; height: 40px; flex: none; object-fit: contain; image-rendering: pixelated; }
+.item .blank { display: grid; place-items: center; color: var(--dim); background: var(--raised); border-radius: 10px; }
+.item-name { color: var(--white); font-size: 15px; white-space: normal; line-height: 1.25; }
+.signals { display: flex; flex-wrap: wrap; gap: 0 10px; margin-top: 2px; font-size: 12px; color: var(--dim); white-space: normal; }
+.signals .good::before, .signals .bad::before { content: ""; display: inline-block; width: 5px; height: 5px; margin-right: 5px; vertical-align: 2px; }
+.signals .good::before { background: var(--up); }
+.signals .bad::before { background: var(--down); }
+.white { color: var(--white); }
+.up { color: var(--up); }
+.down { color: var(--down); }
+.trend { display: inline-flex; align-items: center; gap: 12px; justify-content: flex-end; }
+.trend > span { min-width: 58px; text-align: right; }
+.item-meta { margin-top: 2px; font-size: 12px; color: var(--dim); white-space: normal; }
+.total { display: block; font-size: 12px; color: var(--dim); }
+.est { display: inline-block; min-width: 92px; color: var(--white); }
+.meter { height: 2px; background: var(--line); margin-top: 6px; }
+.meter i { display: block; height: 100%; background: var(--white); }
+.arrow { display: inline-block; opacity: 0; transform: translateX(-4px); transition: .25s var(--ease); color: var(--dim); width: 12px; }
+.more { display: flex; justify-content: center; padding-top: 22px; }
+.more:empty { display: none; }
+.empty { padding: 56px 16px !important; color: var(--dim); text-align: center !important; white-space: normal; }
+
+/* Bento */
+.bento { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.bento .wide { grid-column: 1 / -1; }
+.rows.tall { max-height: 520px; overflow-y: auto; }
+.card { background: linear-gradient(180deg, rgb(232 67 47 / .055), transparent 160px), var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 26px 8px 10px; min-width: 0; }
+.card header { padding: 0 18px 16px; }
+.card h3 { font-size: 22px; font-weight: 400; letter-spacing: -0.02em; margin: 0; }
+.rows { list-style: none; margin: 0; padding: 0; }
+.rows button { display: flex; gap: 12px; align-items: center; width: 100%; padding: 10px 18px; background: none; border: 0; border-radius: 14px; text-align: left; transition: background .2s; }
+.rows button:hover { background: rgb(232 67 47 / .08); }
+.rows img, .rows .blank { width: 36px; height: 36px; flex: none; object-fit: contain; image-rendering: pixelated; }
+.rows .blank { display: grid; place-items: center; color: var(--dim); }
+.rows .main { flex: 1; min-width: 0; }
+.rows .main > span:first-child { color: var(--white); }
+.meta { display: block; color: var(--dim); font-size: 12.5px; overflow-wrap: anywhere; }
+.rows .right { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rows .empty { padding: 32px 18px !important; }
+
+footer { border-top: 1px solid var(--line); padding: 26px 0 44px; color: var(--dim); font-size: 13px; display: flex; gap: 12px 40px; justify-content: space-between; flex-wrap: wrap; }
+footer p { margin: 0; max-width: 680px; }
+footer a { color: var(--soft); }
+
+/* Item sheet */
+dialog { position: fixed; inset: 0 0 0 auto; margin: 0; width: min(560px, 100vw); height: 100vh; max-height: 100vh; max-width: 100vw; border: 0; border-left: 1px solid var(--line); background: #0f0908; color: var(--white); padding: 0; overflow-y: auto; }
+dialog[open] { animation: slide-in .5s var(--ease) both; }
+dialog::backdrop { background: rgb(0 0 0 / .55); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+@keyframes slide-in { from { transform: translateX(46px); opacity: 0; } to { transform: none; opacity: 1; } }
+.sheet-art { position: relative; height: 230px; overflow: hidden; border-bottom: 1px solid var(--line); }
+.sheet-art canvas { position: absolute; left: 50%; top: 50%; width: 460px; height: 460px; transform: translate(-50%, -50%); image-rendering: pixelated; }
+.sheet-art img { position: absolute; left: 50%; top: 50%; width: 112px; height: 112px; transform: translate(-50%, -50%); object-fit: contain; image-rendering: pixelated; }
+.close { position: absolute; right: 16px; top: 16px; width: 36px; height: 36px; border: 0; border-radius: 99px; background: var(--raised); font-size: 18px; line-height: 1; color: var(--white); z-index: 1; }
+.close:hover { background: var(--hover); }
+.sheet-body { padding: 24px 28px 40px; }
+.sheet-body h2 { font-size: 32px; }
+.sheet-link { display: inline-block; color: var(--soft); font-size: 14px; margin-top: 6px; text-underline-offset: 3px; }
+.sheet-link:hover { color: var(--white); }
+.facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px 12px; margin: 24px 0; padding: 20px 0; border-block: 1px solid var(--line); }
+.facts div > span { display: block; color: var(--dim); font-size: 12px; }
+.facts b { font-weight: 400; font-size: 17px; font-variant-numeric: tabular-nums; }
+.chart-title { font-size: 14px; color: var(--soft); margin: 24px 0 8px; }
+svg.chart { display: block; width: 100%; height: auto; overflow: visible; }
+svg.chart text { fill: var(--dim); font: 400 11px var(--mono); }
+.grid-line { stroke: var(--line); stroke-width: 1; }
+.best { display: flex; gap: 32px; margin-top: 22px; }
+.best span { display: block; color: var(--dim); font-size: 12px; }
+.best b { font-weight: 400; font-size: 24px; letter-spacing: -0.02em; }
+.chart-head { display: flex; align-items: flex-end; justify-content: space-between; }
+.ranges { display: flex; gap: 2px; margin-top: 18px; }
+.range { background: none; border: 0; border-radius: 99px; padding: 3px 10px; font-size: 12px; color: var(--dim); }
+.range[aria-pressed="true"] { background: var(--maple-soft); color: var(--white); }
+.legend { display: flex; gap: 16px; margin-top: 6px; font-size: 12px; color: var(--dim); }
+.key { display: inline-block; width: 14px; height: 0; border-top: 2px solid var(--white); vertical-align: 3px; margin-right: 6px; }
+.key.asked { border-top: 2px dashed var(--dim); }
+.places { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.place { display: grid; grid-template-columns: 62px 1fr 30px; gap: 8px; align-items: center; font-size: 13px; color: var(--soft); padding: 3px 0; }
+.place b { font-weight: 400; text-align: right; color: var(--white); font-variant-numeric: tabular-nums; }
+.place-bar { height: 2px; background: var(--line); }
+.place-bar i { display: block; height: 100%; background: var(--white); }
+.item-stats { margin-bottom: 8px; }
+.loading { margin-top: 22px; }
+.sheet-deal { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--soft); }
+.sheet-deal b { font-weight: 400; color: var(--white); white-space: nowrap; }
+.tip { position: fixed; z-index: 20; pointer-events: none; background: var(--white); color: #0a0a0a; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; display: none; }
+
+@media (max-width: 1040px) {
+  .status { display: none; }
+  .hero { grid-template-columns: 1fr; min-height: 0; padding-top: 32px; }
+  .halo { order: -1; max-width: 300px; justify-self: center; }
+  .bento { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .shell { padding: 0 16px; }
+  .nav .shell { flex-wrap: wrap; height: auto; padding-block: 10px; gap: 8px 12px; }
+  .nav .pill { margin-left: auto; padding: 7px 14px; }
+  .tabs { order: 3; flex-basis: 100%; }
+  .stats { gap: 22px 32px; margin-top: 32px; }
+  .lede { font-size: 16px; }
+  .tools { margin-left: 0; width: 100%; }
+  .search { flex: 1; width: auto; min-width: 0; }
+  .col-return, .col-stock, .col-rank, .col-sold, .col-est, .spark, .col-usual, .col-avg, .col-listed { display: none; }
+  .item { min-width: 0; gap: 10px; }
+  .item img, .item .blank { width: 32px; height: 32px; }
+  td .signals { display: none; }
+  td, th button, th.static span { padding-inline: 6px; }
+  td { padding-block: 11px; white-space: normal; }
+  td.left { width: 100%; }
+  .arrow { display: none; }
+  .facts { grid-template-columns: 1fr 1fr; }
+  .sheet-body { padding: 20px 16px 32px; }
+  section { padding-bottom: 52px; }
+  .card { border-radius: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<nav class="nav" id="nav" aria-label="Main">
+  <div class="shell">
+    <div class="brand" id="brand">Maple Flips</div>
+    <div class="tabs" role="tablist" aria-label="Item category" id="tabs"></div>
+    <div class="status" id="status"></div>
+  </div>
+</nav>
+
+<main class="shell">
+  <div class="banners" id="banners"></div>
+  <div class="hero" id="hero"></div>
+
+  <section aria-labelledby="steals-title">
+    <div class="section-head">
+      <div>
+        <h2 id="steals-title">Fresh steals</h2>
+        <div class="caption" id="steals-sub">Listed in the last 6 hours on items selling 10+ a day, furthest under their usual price. They may already be gone.</div>
+      </div>
+    </div>
+    <div class="scroll"><table id="steals"></table></div>
+  </section>
+
+  <section aria-labelledby="flips-title">
+    <div class="section-head">
+      <div>
+        <h2 id="flips-title">Best flips</h2>
+        <div class="caption" id="flip-sub"></div>
+      </div>
+      <div class="tools">
+        <input type="search" class="search" id="search" placeholder="Find an item" aria-label="Find an item">
+        <button class="toggle" id="hide-falling" aria-pressed="true">Hide falling</button>
+      </div>
+    </div>
+    <div class="scroll"><table id="flips"></table></div>
+    <div class="more" id="more"></div>
+  </section>
+
+  <section class="bento" aria-label="More opportunities">
+    <div class="card wide">
+      <header><h3>Rising, by flip chance</h3><div class="caption" id="rising-sub"></div></header>
+      <ul class="rows tall" id="rising"></ul>
+    </div>
+    <div class="card">
+      <header><h3>Live deals</h3><div class="caption">Listings under their usual price. They may already be gone.</div></header>
+      <ul class="rows" id="deals"></ul>
+    </div>
+    <div class="card">
+      <header><h3>Worth watching</h3><div class="caption">Rising or short on stock, but no profit at today's prices.</div></header>
+      <ul class="rows" id="watch"></ul>
+    </div>
+  </section>
+
+  <footer>
+    <p>Profit includes the 3% Free Market fee. Estimated profit per day assumes you win 20% of daily sales at today's cheapest price, so use it to compare items, not to predict earnings.</p>
+    <p>Flip chance is the share of recent sales above break-even on the cheapest listing, times turnover (units sold per day against units sold plus units for sale). Use it to rank items: it hasn't been checked against real flips.</p>
+    <p>Prices from <a href="https://maplestory.market" target="_blank" rel="noopener">maplestory.market</a>. Item art from maplestory.io.</p>
+  </footer>
+</main>
+
+<dialog id="detail" aria-labelledby="detail-name"></dialog>
+<div class="tip" id="tip" role="status"></div>
+
+<script>
+const CATEGORIES = [
+  ["cash", "NX"], ["scrolls", "Scrolls"], ["potions", "Use"], ["projectiles", "Ammo"],
+  ["materials", "Etc"], ["weapons", "Weapons"], ["armor", "Equips"], ["other", "Other"], ["all", "All"],
+];
+const SIGNAL_KIND = { underpriced: "good", "wide spread": "good", rising: "good", "tight supply": "good", falling: "bad", oversupplied: "bad" };
+const COLUMNS = [
+  { key: "rank", label: "", sortable: false, className: "rank col-rank", cell: (r, i) => String(i + 1).padStart(2, "0") },
+  { key: "name", label: "Item", left: true, cell: itemCell },
+  { key: "buy", label: "Buy at", cell: r => el("span", { class: "white" }, mesos(r.buy)) },
+  { key: "list_price", label: "List at", cell: r => el("span", { class: "white" }, mesos(r.list_price)) },
+  { key: "profit", label: "Profit each", cell: r => el("span", { class: "white" }, mesos(r.profit)) },
+  { key: "roi", label: "Return", className: "col-return", cell: r => percent(r.roi) },
+  { key: "day_units", label: "Sold/day", className: "col-sold", cell: r => number(r.day_units) },
+  { key: "days_of_supply", label: "Stock", className: "col-stock", cell: r => days(r.days_of_supply), title: "Days of stock at the current sales rate" },
+  { key: "move", label: "Trend", cell: trendCell },
+  { key: "daily_profit", label: "Est. profit/day", className: "col-est", cell: estCell },
+  { key: "arrow", label: "", sortable: false, className: "col-arrow", cell: () => el("span", { class: "arrow", "aria-hidden": "true" }, "→") },
+];
+const PAGE = 25;
+const SCAN_GAP = 15 * 60 * 1000;  // with a market update every 3 hours, this stays inside the key's 6 requests an hour
+const CHANCE_FOR = 12 * 3600 * 1000;
+const THIN_FOR = 3 * 3600 * 1000;  // too few sales right now, so worth asking again sooner
+const LEAF = ["....#....", "...###...", ".#.###.#.", "###.#.###", ".#######.", "..#####..", "...###...", "....#....", "....#...."];
+
+// A glove in the MapleStory spirit: [from x, from y, to x, to y, radius] capsules on a 24×26 grid.
+const GLOVE = {
+  shape: [[3, 2.5, 10.5, 12, 2.3], [13, 15, 13.5, 15.5, 6.6], [15, 12.5, 17, 16, 4.6], [7.5, 15, 11, 18, 2.2], [17, 22, 20.5, 19.5, 2.4]],
+  creases: [[11, 12, 13.5, 14], [15, 11, 17.2, 13.2], [9.6, 16.4, 12.6, 18], [15, 21, 18.8, 17.8]],
+};
+const GLOVE_OPEN = {
+  shape: [[8, 3, 11, 13, 2.1], [14, 2, 14.2, 12, 2.1], [19.5, 4, 17.2, 13, 2], [3, 13, 9.5, 18, 2.1], [13.5, 16, 14, 17, 6.2], [17.5, 23, 21, 20.5, 2.3]],
+  creases: [[9.2, 16.8, 11.4, 18.4], [15.2, 22, 19.2, 18.8]],
+};
+const state = { category: "cash", market: null, data: null, sort: "daily_profit", desc: true, showAll: false, hideFalling: true, enter: true, pickKey: null, chances: {}, scanAfter: 0, scanTimer: null };
+try {
+  const saved = JSON.parse(localStorage.getItem("chances") || "{}");
+  const oldest = Date.now() - CHANCE_FOR;
+  state.chances = Object.fromEntries(Object.entries(saved).filter(([, c]) => c.at > oldest));
+  state.scanAfter = Number(localStorage.getItem("scanAfter")) || 0;
+} catch {}
+try {
+  const remembered = localStorage.getItem("category");
+  if (CATEGORIES.some(([value]) => value === remembered)) state.category = remembered;
+} catch {}
+const $ = id => document.getElementById(id);
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(attrs)) {
+    if (key.startsWith("on")) node.addEventListener(key.slice(2), value);
+    else if (value !== undefined && value !== null) node.setAttribute(key, value);
+  }
+  node.append(...children.flat().filter(c => c !== null && c !== undefined));
+  return node;
+}
+function svg(tag, attrs = {}, ...children) {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+  node.append(...children);
+  return node;
+}
+
+function mesos(v) {
+  if (v === null || v === undefined) return "–";
+  if (Math.abs(v) >= 1e6) return (v / 1e6).toFixed(Math.abs(v) >= 1e7 ? 1 : 2) + "m";
+  if (Math.abs(v) >= 100) return Math.round(v).toLocaleString();
+  return String(+v.toFixed(2));
+}
+const number = v => v === null || v === undefined ? "–" : Math.round(v).toLocaleString();
+const days = v => v === null || v === undefined ? "–" : (v < 10 ? v.toFixed(1) : Math.round(v)) + "d";
+function percent(v) {
+  if (v === null || v === undefined) return "–";
+  const rounded = Math.round(v * 100);
+  return (rounded > 0 ? "+" : rounded < 0 ? "−" : "") + Math.abs(rounded) + "%";
+}
+const move = r => r.change ?? r.trend_24h;
+const capitalize = s => s[0].toUpperCase() + s.slice(1);
+const place = d => [d.channel ? "Ch " + d.channel : null, d.room, d.owner].filter(Boolean).join(" · ");
+function ago(seconds) {
+  const minutes = Math.round((Date.now() / 1000 - seconds) / 60);
+  if (minutes < 1) return "just now";
+  if (minutes < 60) return minutes + " min ago";
+  return Math.round(minutes / 6) / 10 + " hours ago";
+}
+
+function icon(id) {
+  const img = el("img", { src: `/icons/${id}.png`, alt: "", loading: "lazy" });
+  img.addEventListener("error", () => img.replaceWith(el("span", { class: "blank", "aria-hidden": "true" }, "?")));
+  return img;
+}
+function signalList(signals) {
+  return el("span", { class: "signals" }, signals.map(s => el("span", { class: SIGNAL_KIND[s] || "" }, capitalize(s))));
+}
+function itemCell(r) {
+  return el("div", { class: "item" }, icon(r.item_id),
+    el("div", {}, el("div", { class: "item-name" }, r.name), r.signals.length ? signalList(r.signals) : null));
+}
+function moveText(value) {
+  if (value === null || value === undefined) return el("span", {}, "–");
+  const rounded = Math.round(value * 100);
+  if (rounded === 0) return el("span", {}, "→ Flat");
+  return el("span", { class: rounded > 0 ? "up" : "down" }, (rounded > 0 ? "▲ " : "▼ ") + Math.abs(rounded) + "%");
+}
+function trendCell(r) {
+  return el("span", { class: "trend" }, sparkline(r.daily), moveText(move(r)));
+}
+function estCell(r) {
+  const top = Math.max(...state.data.flips.map(f => f.daily_profit), 1);
+  const fill = el("i", {});
+  fill.style.width = Math.max(2, r.daily_profit / top * 100) + "%";
+  return el("span", { class: "est" }, mesos(r.daily_profit), el("div", { class: "meter", "aria-hidden": "true" }, fill));
+}
+
+// A sale at a joke price would flatten everything else, so the scale ignores it.
+function priceDomain(values) {
+  const ordered = [...values].sort((a, b) => a - b);
+  const middle = ordered[ordered.length >> 1];
+  const kept = ordered.filter(v => v <= middle * 3 && v >= middle / 3);
+  return [Math.min(...kept), Math.max(...kept)];
+}
+function sparkline(daily) {
+  const points = (daily || []).filter(d => d.median).slice(-7);
+  if (points.length < 2) return null;
+  const [low, high] = priceDomain(points.map(p => p.median));
+  const span = high - low || 1;
+  const xy = points.map((p, i) => {
+    const clamped = Math.min(high, Math.max(low, p.median));
+    return [2 + i / (points.length - 1) * 52, 18 - (clamped - low) / span * 14];
+  });
+  const [lastX, lastY] = xy[xy.length - 1];
+  return svg("svg", { class: "spark", viewBox: "0 0 56 22", width: 56, height: 22, "aria-hidden": "true" },
+    svg("polyline", { points: xy.map(p => p.join(",")).join(" "), fill: "none", stroke: "#8b8b86", "stroke-width": 1.5, "stroke-linejoin": "round", "stroke-linecap": "round" }),
+    svg("rect", { x: lastX - 2, y: lastY - 2, width: 4, height: 4, fill: "#f5f5f3" }));
+}
+
+// The dithered glow behind an item takes its color from the item's own art.
+const BAYER = [0, 32, 8, 40, 2, 34, 10, 42, 48, 16, 56, 24, 50, 18, 58, 26, 12, 44, 4, 36, 14, 46, 6, 38, 60, 28, 52, 20, 62, 30, 54, 22, 3, 35, 11, 43, 1, 33, 9, 41, 51, 19, 59, 27, 49, 17, 57, 25, 15, 47, 7, 39, 13, 45, 5, 37, 63, 31, 55, 23, 61, 29, 53, 21];
+const halos = new Set();
+function artColor(img) {
+  try {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 24;
+    const context = canvas.getContext("2d", { willReadFrequently: true });
+    context.drawImage(img, 0, 0, 24, 24);
+    const { data } = context.getImageData(0, 0, 24, 24);
+    let red = 0, green = 0, blue = 0, weight = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3] < 128) continue;
+      const saturation = Math.max(data[i], data[i + 1], data[i + 2]) - Math.min(data[i], data[i + 1], data[i + 2]);
+      const w = 1 + saturation * saturation / 400;
+      red += data[i] * w; green += data[i + 1] * w; blue += data[i + 2] * w; weight += w;
+    }
+    if (!weight) return [245, 245, 243];
+    const color = [red / weight, green / weight, blue / weight];
+    const lift = 235 / Math.max(...color, 1);
+    return color.map(c => Math.min(255, c * lift));
+  } catch { return [245, 245, 243]; }
+}
+function startHalo(canvas, img) {
+  const cells = 72;
+  canvas.width = canvas.height = cells;
+  const context = canvas.getContext("2d");
+  const halo = { canvas, color: [245, 245, 243], img };
+  const paint = time => {
+    context.clearRect(0, 0, cells, cells);
+    const [r, g, b] = halo.color;
+    context.fillStyle = `rgb(${r | 0} ${g | 0} ${b | 0})`;
+    const center = (cells - 1) / 2;
+    for (let y = 0; y < cells; y++) {
+      for (let x = 0; x < cells; x++) {
+        const dx = x - center, dy = y - center;
+        const distance = Math.hypot(dx, dy) / center;
+        if (distance > 1) continue;
+        const angle = Math.atan2(dy, dx);
+        const ripple = Math.sin(angle * 3 + time / 2200) * .07 + Math.sin(distance * 9 - time / 1500) * .05;
+        const level = Math.pow(1 - distance, 1.7) * .95 + ripple * (1 - distance);
+        if (level > (BAYER[(y % 8) * 8 + (x % 8)] + .5) / 64) context.fillRect(x, y, 1, 1);
+      }
+    }
+  };
+  halo.paint = paint;
+  const useArt = () => { halo.color = artColor(img); paint(performance.now()); };
+  if (img.complete && img.naturalWidth) useArt();
+  else img.addEventListener("load", useArt, { once: true });
+  paint(0);
+  halos.add(halo);
+  return halo;
+}
+let lastFrame = 0;
+function animateHalos(time) {
+  if (time - lastFrame > 110 && !document.hidden && !reducedMotion.matches) {
+    lastFrame = time;
+    for (const halo of halos) {
+      if (halo.canvas.isConnected) halo.paint(time);
+      else halos.delete(halo);
+    }
+  }
+  requestAnimationFrame(animateHalos);
+}
+
+function words(text, startAt, className) {
+  return text.split(" ").map((word, i, all) => {
+    const span = el("span", { class: "word " + (className || "") }, word + (i < all.length - 1 ? " " : ""));
+    span.style.setProperty("--i", startAt + i);
+    return span;
+  });
+}
+function hourLabel(hour) {
+  return new Date(2000, 0, 1, hour).toLocaleTimeString([], { hour: "numeric" });
+}
+function busiestHour() {
+  const activity = state.market.activity.slice(0, -1); // the newest hour is still filling up
+  if (!activity.length) return "–";
+  const totals = Array(24).fill(0);
+  for (const a of activity) totals[new Date(a.hour * 1000).getHours()] += a.sales || 0;
+  return hourLabel(totals.indexOf(Math.max(...totals)));
+}
+function renderHero() {
+  const { flips } = state.data;
+  const { totals, fetched_at, has_key } = state.market;
+  const hero = $("hero");
+  // The pick must have a real margin, hold its price and not be swamped with stock.
+  const steady = flips.filter(r => r.signals.includes("wide spread") && !r.signals.includes("falling") && !r.signals.includes("oversupplied") && (move(r) ?? 0) >= -0.05);
+  const pick = steady[0];
+  const rising = flips.filter(r => r.signals.includes("rising")).length;
+  const falling = flips.filter(r => r.signals.includes("falling")).length;
+  const salesChange = totals && totals.previous_sales ? totals.sales / totals.previous_sales - 1 : null;
+  const stat = (value, label) => el("div", { class: "stat" }, el("b", {}, value), el("span", {}, label));
+  const stats = el("div", { class: "stats" },
+    stat(number(flips.length), "Flips after the fee"),
+    stat(`${rising} / ${falling}`, "Rising / falling"),
+    stat(totals ? number(totals.sales) : "–", salesChange === null ? "Market sales, 24h" : `Market sales, ${percent(salesChange)}`),
+    stat(busiestHour(), "Busiest hour, your time"));
+
+  const key = `${state.category}:${pick ? pick.item_id : "none"}`;
+  const changed = key !== state.pickKey;
+  state.pickKey = key;
+  if (!changed && pick) {
+    hero.querySelector(".stats").replaceWith(stats);
+    return;
+  }
+  hero.classList.remove("enter");
+  void hero.offsetWidth;
+  hero.classList.add("enter");
+
+  if (!pick) {
+    const title = !fetched_at ? (has_key ? "No market data yet." : "Add your API key to start.")
+      : "No clear pick right now.";
+    const note = !fetched_at ? (has_key ? "The first update should arrive shortly." : "Put it in .env as MM_API_KEY, then restart the app.")
+      : "Nothing here has both a good margin and a steady price. The full list is below.";
+    hero.replaceChildren(el("div", {},
+      el("h1", {}, words(title, 0)),
+      el("p", { class: "lede" }, note),
+      fetched_at ? stats : null));
+    return;
+  }
+  const img = el("img", { src: `/icons/${pick.item_id}.png`, alt: "" });
+  img.addEventListener("error", () => img.remove());
+  const canvas = el("canvas", { "aria-hidden": "true" });
+  const nameWords = pick.name.split(" ").length;
+  hero.replaceChildren(
+    el("div", {},
+      el("div", { class: "eyebrow" }, el("b", {}, "Top pick"), "Good margin, steady price"),
+      el("h1", {},
+        words(pick.name + ".", 0), el("br"),
+        words(`${mesos(pick.buy)} → ${mesos(pick.list_price)}`, nameWords, "quiet")),
+      el("p", { class: "lede" }, `Buy at ${mesos(pick.buy)} and list at ${mesos(pick.list_price)} for ${mesos(pick.profit)} profit each after the fee. ${number(pick.day_units)} sell a day, and there's about ${pick.days_of_supply < 10 ? pick.days_of_supply.toFixed(1) : Math.round(pick.days_of_supply)} days of stock left.`),
+      el("div", { class: "actions" },
+        el("button", { class: "pill primary", onclick: () => openDetail(pick) }, "See the numbers"),
+        el("a", { class: "pill ghost", href: pick.url, target: "_blank", rel: "noopener" }, "Check live listings ↗")),
+      stats),
+    el("div", { class: "halo" }, canvas, img));
+  startHalo(canvas, img);
+}
+
+function sorted(rows) {
+  const value = r => state.sort === "move" ? move(r) : r[state.sort];
+  return [...rows].sort((a, b) => {
+    const x = value(a), y = value(b);
+    if (x === null || x === undefined) return 1;
+    if (y === null || y === undefined) return -1;
+    const order = typeof x === "string" ? x.localeCompare(y) : x - y;
+    return state.desc ? -order : order;
+  });
+}
+function visibleFlips() {
+  const query = $("search").value.trim().toLowerCase();
+  return state.data.flips.filter(r =>
+    (!state.hideFalling || !r.signals.includes("falling")) && (!query || r.name.toLowerCase().includes(query)));
+}
+function renderTable() {
+  const table = $("flips");
+  const rows = sorted(visibleFlips());
+  const hidden = state.data.flips.filter(r => r.signals.includes("falling")).length;
+  $("flip-sub").textContent = state.market.fetched_at
+    ? `${rows.length} shown${state.hideFalling && hidden ? `, ${hidden} falling hidden` : ""}, from ${number(state.data.scanned)} items for sale`
+    : "";
+  $("more").replaceChildren(...(rows.length > PAGE ? [el("button", {
+    class: "pill ghost", onclick: () => { state.showAll = !state.showAll; renderTable(); },
+  }, state.showAll ? "Show top 25" : `Show all ${rows.length}`)] : []));
+  table.classList.toggle("enter", state.enter);
+  if (!rows.length) {
+    table.replaceChildren(el("tbody", {}, el("tr", {}, el("td", { class: "empty" }, emptyMessage()))));
+    return;
+  }
+  const head = el("tr", {}, COLUMNS.map(c => {
+    const sortable = c.sortable !== false;
+    const active = state.sort === c.key;
+    const label = c.label + (active ? (state.desc ? " ↓" : " ↑") : "");
+    const className = [c.left ? "left" : "", sortable ? "" : "static", c.className || ""].join(" ");
+    return el("th", { class: className, scope: "col", "aria-sort": active ? (state.desc ? "descending" : "ascending") : null, title: c.title },
+      sortable ? el("button", { onclick: () => setSort(c.key) }, label) : el("span", {}, label));
+  }));
+  const shown = state.showAll ? rows : rows.slice(0, PAGE);
+  const body = shown.map((r, i) => {
+    const row = el("tr", {
+      tabindex: 0, onclick: () => openDetail(r),
+      onkeydown: e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDetail(r); } },
+    }, COLUMNS.map(c => el("td", { class: [c.left ? "left" : "", c.className || ""].join(" ") }, c.cell(r, i))));
+    row.style.setProperty("--i", Math.min(i, 14));
+    return row;
+  });
+  table.replaceChildren(el("thead", {}, head), el("tbody", {}, body));
+}
+function setSort(key) {
+  if (state.sort === key) state.desc = !state.desc;
+  else { state.sort = key; state.desc = key !== "name" && key !== "days_of_supply" && key !== "buy"; }
+  state.enter = false;
+  renderTable();
+}
+function emptyMessage() {
+  if (!state.market.fetched_at) return "Nothing to show yet.";
+  if ($("search").value.trim()) return "No item matches that search.";
+  return "Nothing clears the filters in this category right now.";
+}
+
+const STEAL_COLUMNS = [
+  { label: "Item", left: true, cell: d => el("div", { class: "item" }, icon(d.item_id),
+      el("div", {}, el("div", { class: "item-name" }, d.name + (d.units > 1 ? ` ×${d.units}` : "")), el("div", { class: "item-meta" }, place(d)))) },
+  { label: "Buy at", cell: d => el("span", { class: "white" }, mesos(d.unit_price)) },
+  { label: "Usual", className: "col-usual", cell: d => mesos(d.usual), title: "Lowest of the average sale, median sale and 25th-percentile asking price" },
+  { label: "vs avg", className: "col-avg", cell: d => percent(d.vs_avg) },
+  { label: "vs usual", cell: d => el("span", { class: "up" }, percent(d.vs_usual)) },
+  { label: "Flip", cell: d => el("span", { class: "white" }, mesos(d.profit_each),
+      d.units > 1 ? el("span", { class: "total" }, mesos(d.profit_each * d.units) + " all") : null), title: "Profit each after the 3% fee, reselling at the usual price" },
+  { label: "Sold/day", className: "col-sold", cell: d => el("span", {}, number(d.day_units), el("span", { class: "total" }, number(d.day_sales) + " sales")) },
+  { label: "Listed", className: "col-listed", cell: d => d.listed_at ? ago(d.listed_at) : "–" },
+];
+function renderSteals() {
+  const table = $("steals");
+  const rows = state.data.steals || [];
+  if (!rows.length) {
+    table.replaceChildren(el("tbody", {}, el("tr", {}, el("td", { class: "empty" },
+      state.market.fetched_at ? "No recent listing on a busy item is far under its usual price right now." : "Nothing to show yet."))));
+    return;
+  }
+  const byId = new Map([...state.data.flips, ...state.data.watch].map(r => [r.item_id, r]));
+  const open = d => byId.has(d.item_id) ? openDetail(byId.get(d.item_id)) : window.open(d.url, "_blank", "noopener");
+  const head = el("tr", {}, STEAL_COLUMNS.map(c => el("th", { class: ["static", c.left ? "left" : "", c.className || ""].join(" "), scope: "col", title: c.title }, el("span", {}, c.label))));
+  const body = rows.map((d, i) => {
+    const row = el("tr", { tabindex: 0, onclick: () => open(d),
+      onkeydown: e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(d); } } },
+      STEAL_COLUMNS.map(c => el("td", { class: [c.left ? "left" : "", c.className || ""].join(" ") }, c.cell(d))));
+    row.style.setProperty("--i", Math.min(i, 14));
+    return row;
+  });
+  table.classList.toggle("enter", state.enter);
+  table.replaceChildren(el("thead", {}, head), el("tbody", {}, body));
+}
+
+function renderLists() {
+  const { deals, watch, flips } = state.data;
+  const byId = new Map([...flips, ...watch].map(r => [r.item_id, r]));
+  $("deals").replaceChildren(...(deals.length ? deals.map(d => {
+    const row = byId.get(d.item_id);
+    const isFalling = row && row.signals.includes("falling");
+    return el("li", {}, el("button", { onclick: () => row ? openDetail(row) : window.open(d.url, "_blank", "noopener") },
+      icon(d.item_id),
+      el("span", { class: "main" }, el("span", {}, d.name + (d.units > 1 ? ` ×${d.units}` : "")), el("span", { class: "meta" }, place(d))),
+      el("span", { class: "right" },
+        el("span", { class: "white" }, mesos(d.unit_price)),
+        el("span", { class: "meta" }, isFalling ? el("span", { class: "down" }, "▼ Falling") : `usual ${mesos(d.usual)}`))));
+  }) : [el("li", { class: "empty" }, "No trustworthy deals in this category.")]));
+  $("watch").replaceChildren(...(watch.length ? watch.map(r => el("li", {}, el("button", { onclick: () => openDetail(r) },
+    icon(r.item_id),
+    el("span", { class: "main" }, el("span", {}, r.name), el("span", { class: "meta" }, r.signals.map(capitalize).join(" · "))),
+    el("span", { class: "right" }, moveText(move(r)), el("span", { class: "meta" }, `${number(r.day_units)} sold/day`))))) : [el("li", { class: "empty" }, "Nothing stands out.")]));
+}
+const flipChance = (r, c) => c && c.above_break_even !== null && r.turnover !== null ? c.above_break_even * r.turnover : null;
+const scanned = c => c && Date.now() - c.at < (c.above_break_even === null ? THIN_FOR : CHANCE_FOR);
+function tradeLine(c) {
+  if (!c) return "Waiting to scan";
+  if (c.above_break_even === null) return `Too few sales to score (${c.sales})`;
+  const buy = [c.buy_channel ? "Ch " + c.buy_channel : null, c.buy_room].filter(Boolean).join(", ");
+  const sell = c.sell_channel ? `Ch ${c.sell_channel.channel} (${c.sell_channel.sales} sales)` : "no reliable channel";
+  return `Buy ${mesos(c.buy)} on ${buy} · Sell on ${sell}`;
+}
+function renderRising() {
+  const rows = (state.data.rising || []).map(r => ({ r, c: state.chances[r.item_id], chance: flipChance(r, state.chances[r.item_id]) }));
+  const score = ({ c, chance }) => c ? (chance ?? -1) : -2;
+  rows.sort((a, b) => score(b) - score(a));
+  const done = rows.filter(({ c }) => c).length;
+  $("rising-sub").textContent = rows.length
+    ? `Up at least 10% this week. ${done} of ${rows.length} scanned, one item every 15 minutes while this page is open.`
+    : "Up at least 10% this week.";
+  $("rising").replaceChildren(...(rows.length ? rows.map(({ r, c, chance }) => el("li", {}, el("button", { onclick: () => openDetail(r) },
+    icon(r.item_id),
+    el("span", { class: "main" }, el("span", {}, r.name), el("span", { class: "meta" }, tradeLine(c))),
+    el("span", { class: "right" },
+      el("span", { class: "white" }, chance !== null ? Math.round(chance * 100) + "%" : "–"),
+      el("span", { class: "meta" }, c && c.profit !== null ? `${mesos(c.profit)} each · ` : "", moveText(r.week_trend)))))) : [el("li", { class: "empty" }, "Nothing here is rising right now.")]));
+}
+function rememberScan() {
+  try {
+    localStorage.setItem("chances", JSON.stringify(state.chances));
+    localStorage.setItem("scanAfter", String(state.scanAfter));
+  } catch {}
+}
+// Each new item costs one API request, so this walks the list slowly. The CDN keeps each answer for 12 hours.
+async function scan() {
+  clearTimeout(state.scanTimer);
+  if (!state.market) return;
+  try { state.scanAfter = Math.max(state.scanAfter, Number(localStorage.getItem("scanAfter")) || 0); } catch {}
+  const wait = state.scanAfter - Date.now();
+  if (wait > 0) { state.scanTimer = setTimeout(scan, wait); return; }
+  const here = state.data.rising || [];
+  const everywhere = (state.market.categories.all || {}).rising || [];
+  const next = [...here, ...everywhere].find(r => !scanned(state.chances[r.item_id]));
+  if (!next) { state.scanTimer = setTimeout(scan, SCAN_GAP); return; }
+  try {
+    const response = await fetch(`/api/chance/${next.item_id}`);
+    if (response.ok) {
+      state.chances[next.item_id] = { ...(await response.json()), at: Date.now() };
+      if (response.headers.get("x-vercel-cache") !== "HIT") state.scanAfter = Date.now() + SCAN_GAP;
+    } else {
+      state.scanAfter = Date.now() + SCAN_GAP;
+    }
+  } catch {
+    state.scanAfter = Date.now() + SCAN_GAP;
+  }
+  rememberScan();
+  renderRising();
+  state.scanTimer = setTimeout(scan, Math.max(state.scanAfter - Date.now(), 1000));
+}
+function renderBanners() {
+  const notes = [...state.market.warnings];
+  if (state.category === "weapons" || state.category === "armor") notes.push("Prices here mix copies with different stats, so check each item's stats before buying.");
+  $("banners").replaceChildren(...notes.map(n => el("div", { class: "banner" }, n)));
+}
+function renderStatus() {
+  const { fetched_at } = state.market;
+  $("status").replaceChildren(fetched_at ? `Updated ${ago(fetched_at)}` : "Waiting for the first update");
+}
+function render() {
+  renderStatus(); renderBanners(); renderHero(); renderTable(); renderSteals(); renderLists(); renderRising();
+  state.enter = false;
+}
+
+function dayLabel(seconds) {
+  return new Date(seconds * 1000).toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" });
+}
+function showTip(event, text) {
+  const tip = $("tip");
+  tip.textContent = text;
+  tip.style.display = "block";
+  tip.style.left = Math.max(8, Math.min(event.clientX + 12, innerWidth - tip.offsetWidth - 8)) + "px";
+  tip.style.top = Math.max(8, event.clientY - 34) + "px";
+}
+const hideTip = () => { $("tip").style.display = "none"; };
+
+const W = 500, H = 150, M = { top: 8, right: 4, bottom: 22, left: 56 };
+function axes(chart, top, bottom, dates, label = dayLabel) {
+  for (const [value, y] of [[top, M.top], [(top + bottom) / 2, (M.top + H - M.bottom) / 2], [bottom, H - M.bottom]]) {
+    chart.append(svg("line", { class: "grid-line", x1: M.left, x2: W - M.right, y1: y, y2: y }));
+    const label = svg("text", { x: M.left - 8, y: y + 4, "text-anchor": "end" }); label.textContent = mesos(value);
+    chart.append(label);
+  }
+  const first = svg("text", { x: M.left, y: H - 4 }); first.textContent = label(dates[0]);
+  const last = svg("text", { x: W - M.right, y: H - 4, "text-anchor": "end" }); last.textContent = label(dates[dates.length - 1]);
+  chart.append(first, last);
+}
+function priceChart(daily) {
+  const points = daily.filter(d => d.median);
+  if (points.length < 2) return el("div", { class: "caption" }, "Not enough sale days to chart yet.");
+  const [low, high] = priceDomain(points.map(p => p.median));
+  const pad = (high - low) * 0.1 || high * 0.1 || 1;
+  const top = high + pad, bottom = Math.max(0, low - pad);
+  const x = i => M.left + i / (points.length - 1) * (W - M.left - M.right);
+  const y = v => M.top + (top - Math.min(top, Math.max(bottom, v))) / (top - bottom) * (H - M.top - M.bottom);
+  const chart = svg("svg", { class: "chart", viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Median sale price by day" });
+  axes(chart, top, bottom, points.map(p => p.day));
+  chart.append(svg("polyline", { points: points.map((p, i) => `${x(i)},${y(p.median)}`).join(" "), fill: "none", stroke: "#f5f5f3", "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+  const marker = svg("rect", { width: 8, height: 8, fill: "#f5f5f3", stroke: "#0f0908", "stroke-width": 2, visibility: "hidden" });
+  chart.append(marker);
+  const hit = svg("rect", { x: M.left, y: 0, width: W - M.left - M.right, height: H, fill: "transparent" });
+  hit.addEventListener("mousemove", e => {
+    const box = chart.getBoundingClientRect();
+    const scale = W / box.width;
+    const i = Math.round(((e.clientX - box.left) * scale - M.left) / (W - M.left - M.right) * (points.length - 1));
+    const at = Math.max(0, Math.min(points.length - 1, i));
+    const p = points[at];
+    marker.setAttribute("x", x(at) - 4); marker.setAttribute("y", y(p.median) - 4); marker.setAttribute("visibility", "visible");
+    showTip(e, `${dayLabel(p.day)}: ${mesos(p.median)} median`);
+  });
+  hit.addEventListener("mouseleave", () => { marker.setAttribute("visibility", "hidden"); hideTip(); });
+  chart.append(hit);
+  return chart;
+}
+function salesChart(daily) {
+  if (daily.length < 2) return el("div", { class: "caption" }, "Not enough sale days to chart yet.");
+  const top = Math.max(...daily.map(d => d.units || 0), 1);
+  const slot = (W - M.left - M.right) / daily.length;
+  const barWidth = Math.max(3, Math.min(slot - 2, 20));
+  const y = v => M.top + (top - v) / top * (H - M.top - M.bottom);
+  const chart = svg("svg", { class: "chart", viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Units sold by day" });
+  axes(chart, top, 0, daily.map(d => d.day));
+  daily.forEach((d, i) => {
+    const barX = M.left + i * slot + (slot - barWidth) / 2;
+    const barTop = y(d.units || 0);
+    const height = Math.max(0, H - M.bottom - barTop);
+    const radius = Math.min(4, barWidth / 2, height);
+    const bar = svg("path", { fill: "#f5f5f3", d: `M${barX},${H - M.bottom}V${barTop + radius}Q${barX},${barTop} ${barX + radius},${barTop}H${barX + barWidth - radius}Q${barX + barWidth},${barTop} ${barX + barWidth},${barTop + radius}V${H - M.bottom}Z` });
+    chart.append(bar);
+    const hit = svg("rect", { x: M.left + i * slot, y: 0, width: slot, height: H, fill: "transparent" });
+    hit.addEventListener("mousemove", e => showTip(e, `${dayLabel(d.day)}: ${number(d.units)} sold`));
+    hit.addEventListener("mouseleave", hideTip);
+    chart.append(hit);
+  });
+  return chart;
+}
+async function loadItemStats(itemId, box) {
+  try {
+    const response = await fetch(`/api/item/${itemId}`);
+    const data = await response.json();
+    if (!response.ok) throw Object.assign(new Error(data.error), { limit: data.limit });
+    box.replaceChildren(...itemStatsView(data));
+  } catch (error) {
+    box.replaceChildren(el("div", { class: "caption" }, error.limit
+      ? "Hourly prices and best places aren't available right now because the API's hourly limit is used up. Try again in a while."
+      : "Couldn't load hourly prices and best places."));
+  }
+}
+function itemStatsView(data) {
+  const byHour = Array(24).fill(0);
+  for (const h of data.hourly) byHour[new Date(h.hour * 1000).getHours()] += h.units;
+  const soldUnits = byHour.reduce((a, b) => a + b, 0);
+  const bestHours = byHour.map((units, hour) => ({ units, hour })).filter(h => h.units).sort((a, b) => b.units - a.units).slice(0, 3);
+  const bestRoom = data.rooms.find(p => p.place.startsWith("FM ") && p.place !== "FM entrance");
+  const bestChannel = data.channels[0];
+  const summary = [
+    bestRoom ? el("div", {}, el("span", {}, "Best room"), el("b", {}, bestRoom.place)) : null,
+    bestChannel ? el("div", {}, el("span", {}, "Best channel"), el("b", {}, bestChannel.place)) : null,
+    bestHours.length ? el("div", {}, el("span", {}, "Best hour"), el("b", {}, hourLabel(bestHours[0].hour))) : null,
+  ].filter(Boolean);
+  const chartBox = el("div", {});
+  const rangeButtons = [[24, "24h"], [168, "7d"]].map(([hours, label]) => el("button", {
+    class: "range", "aria-pressed": String(hours === 168),
+    onclick: e => {
+      for (const b of rangeButtons) b.setAttribute("aria-pressed", String(b === e.currentTarget));
+      chartBox.replaceChildren(hourlyChart(data.hourly, hours));
+    },
+  }, label));
+  chartBox.replaceChildren(hourlyChart(data.hourly, 168));
+  return [
+    summary.length ? el("div", { class: "best" }, summary) : null,
+    el("div", { class: "chart-head" }, el("div", { class: "chart-title" }, "Hourly price"), el("div", { class: "ranges" }, rangeButtons)),
+    chartBox,
+    el("div", { class: "chart-title" }, "Units sold by hour of day, your time"),
+    soldUnits ? hourBars(byHour, new Set(bestHours.map(h => h.hour))) : el("div", { class: "caption" }, "No sales seen in the last 7 days."),
+    el("div", { class: "places" },
+      placeList("Sold in FM room", data.rooms),
+      placeList("Sold on channel", data.channels)),
+    el("div", { class: "caption" }, `Rooms and channels come from ${number(data.sold_listings)} sold-out listings still visible, so they show where sales happened, not why. Busy rooms also have more sellers competing.`),
+  ].filter(Boolean);
+}
+function placeList(title, places) {
+  const top = places.slice(0, 6);
+  const most = Math.max(...top.map(p => p.sold), 1);
+  return el("div", {},
+    el("div", { class: "chart-title" }, title),
+    top.length ? top.map(p => {
+      const fill = el("i", {});
+      fill.style.width = Math.max(3, p.sold / most * 100) + "%";
+      return el("div", { class: "place", title: `${p.sold} sold, ${p.open} still for sale` },
+        el("span", {}, p.place), el("span", { class: "place-bar", "aria-hidden": "true" }, fill), el("b", {}, number(p.sold)));
+    }) : el("div", { class: "caption" }, "None seen yet."));
+}
+function timeLabel(seconds, short) {
+  const date = new Date(seconds * 1000);
+  return short ? date.toLocaleTimeString([], { hour: "numeric" }) : date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+}
+function hourlyChart(hourly, rangeHours) {
+  const end = Math.max(...hourly.map(h => h.hour), 0);
+  const points = hourly.filter(h => h.hour > end - rangeHours * 3600);
+  const prices = points.flatMap(p => [p.sold, p.asked]).filter(Boolean);
+  if (prices.length < 2) return el("div", { class: "caption" }, "Not enough hourly prices yet.");
+  const [low, high] = priceDomain(prices);
+  const pad = (high - low) * 0.1 || high * 0.1 || 1;
+  const top = high + pad, bottom = Math.max(0, low - pad);
+  const start = points[0].hour, span = Math.max(end - start, 3600);
+  const x = t => M.left + (t - start) / span * (W - M.left - M.right);
+  const y = v => M.top + (top - Math.min(top, Math.max(bottom, v))) / (top - bottom) * (H - M.top - M.bottom);
+  const line = (key, attrs) => svg("polyline", {
+    points: points.filter(p => p[key]).map(p => `${x(p.hour)},${y(p[key])}`).join(" "), fill: "none",
+    "stroke-linejoin": "round", "stroke-linecap": "round", ...attrs,
+  });
+  const chart = svg("svg", { class: "chart", viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Hourly median sold and asking price" });
+  axes(chart, top, bottom, [start, end], t => timeLabel(t, rangeHours <= 24));
+  chart.append(line("asked", { stroke: "#8b8b86", "stroke-width": 1.5, "stroke-dasharray": "3 3" }), line("sold", { stroke: "#f5f5f3", "stroke-width": 2 }));
+  const marker = svg("rect", { width: 8, height: 8, fill: "#f5f5f3", stroke: "#0f0908", "stroke-width": 2, visibility: "hidden" });
+  chart.append(marker);
+  const hit = svg("rect", { x: M.left, y: 0, width: W - M.left - M.right, height: H, fill: "transparent" });
+  hit.addEventListener("mousemove", e => {
+    const box = chart.getBoundingClientRect();
+    const at = start + ((e.clientX - box.left) * (W / box.width) - M.left) / (W - M.left - M.right) * span;
+    const p = points.reduce((a, b) => Math.abs(b.hour - at) < Math.abs(a.hour - at) ? b : a);
+    const value = p.sold ?? p.asked;
+    if (value) { marker.setAttribute("x", x(p.hour) - 4); marker.setAttribute("y", y(value) - 4); marker.setAttribute("visibility", "visible"); }
+    const when = new Date(p.hour * 1000).toLocaleString([], { month: "short", day: "numeric", hour: "numeric" });
+    showTip(e, `${when}: sold ${mesos(p.sold)}, asking ${mesos(p.asked)}, ${number(p.units)} sold`);
+  });
+  hit.addEventListener("mouseleave", () => { marker.setAttribute("visibility", "hidden"); hideTip(); });
+  chart.append(hit);
+  return el("div", {}, chart, el("div", { class: "legend" },
+    el("span", {}, el("i", { class: "key" }), "Sold median"),
+    el("span", {}, el("i", { class: "key asked" }), "Asking median")));
+}
+function hourBars(byHour, best) {
+  const top = Math.max(...byHour, 1);
+  const slot = (W - M.right) / 24;
+  const chart = svg("svg", { class: "chart", viewBox: `0 0 ${W} 110`, role: "img", "aria-label": "Units sold by hour of day" });
+  byHour.forEach((units, hour) => {
+    const height = Math.max(units ? 3 : 1, units / top * 82);
+    chart.append(svg("rect", { x: hour * slot + 2, y: 86 - height, width: slot - 4, height, rx: Math.min(3, height / 2), fill: best.has(hour) ? "#f5f5f3" : "#55554f" }));
+    const hit = svg("rect", { x: hour * slot, y: 0, width: slot, height: 110, fill: "transparent" });
+    hit.addEventListener("mousemove", e => showTip(e, `${hourLabel(hour)}: ${number(units)} sold`));
+    hit.addEventListener("mouseleave", hideTip);
+    chart.append(hit);
+    if (hour % 6 === 0) {
+      const label = svg("text", { x: hour * slot + 2, y: 104 });
+      label.textContent = hourLabel(hour);
+      chart.append(label);
+    }
+  });
+  return chart;
+}
+function openDetail(r) {
+  const dialog = $("detail");
+  const deals = state.data.deals.filter(d => d.item_id === r.item_id);
+  const fact = (label, value) => el("div", {}, el("span", {}, label), el("b", {}, value));
+  const canvas = el("canvas", { "aria-hidden": "true" });
+  const img = el("img", { src: `/icons/${r.item_id}.png`, alt: "" });
+  img.addEventListener("error", () => img.remove());
+  const c = state.chances[r.item_id];
+  const stats = el("div", { class: "item-stats" }, el("div", { class: "caption loading" }, "Loading hourly prices and best places to sell…"));
+  loadItemStats(r.item_id, stats);
+  dialog.replaceChildren(
+    el("button", { class: "close", "aria-label": "Close", onclick: () => dialog.close() }, "×"),
+    el("div", { class: "sheet-art" }, canvas, img),
+    el("div", { class: "sheet-body" },
+      el("h2", { id: "detail-name" }, r.name),
+      el("a", { class: "sheet-link", href: r.url, target: "_blank", rel: "noopener" }, "Check live listings on maplestory.market ↗"),
+      el("div", { class: "facts" },
+        fact("Buy at", mesos(r.buy)), fact("List at", mesos(r.list_price)),
+        fact("Profit each", mesos(r.profit)), fact("Return", percent(r.roi)),
+        fact("Sold/day", number(r.day_units)), fact("Stock", days(r.days_of_supply)),
+        fact("For sale", number(r.listed_units)), fact("Trend", moveText(move(r)))),
+      r.signals.length ? signalList(r.signals) : null,
+      flipChance(r, c) !== null ? el("div", { class: "facts" },
+        fact("Flip chance", Math.round(flipChance(r, c) * 100) + "%"), fact("Above break-even", Math.round(c.above_break_even * 100) + "%"),
+        fact("Turnover", Math.round(r.turnover * 100) + "%"), fact("Usual sale", mesos(c.usual))) : null,
+      c ? el("div", { class: "caption" }, tradeLine(c)) : null,
+      stats,
+      el("div", { class: "chart-title" }, "Median sale price by day"), priceChart(r.daily),
+      el("div", { class: "chart-title" }, "Units sold by day"), salesChart(r.daily),
+      deals.length ? el("div", { class: "chart-title" }, "Live deals") : null,
+      deals.map(d => el("div", { class: "sheet-deal" }, el("span", {}, place(d)), el("b", {}, mesos(d.unit_price) + (d.units > 1 ? ` ×${d.units}` : ""))))));
+  startHalo(canvas, img);
+  dialog.showModal();
+  dialog.scrollTop = 0;
+}
+$("detail").addEventListener("click", e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+
+function renderTabs() {
+  $("tabs").replaceChildren(...CATEGORIES.map(([value, label]) =>
+    el("button", { class: "tab", role: "tab", "aria-selected": String(value === state.category), onclick: () => choose(value) }, label)));
+}
+function showCategory() {
+  state.data = state.market.categories[state.category] || { flips: [], watch: [], deals: [], steals: [], rising: [], scanned: 0 };
+  render();
+}
+function choose(category) {
+  state.category = category;
+  state.showAll = false;
+  state.enter = true;
+  try { localStorage.setItem("category", category); } catch {}
+  renderTabs();
+  if (state.market) { showCategory(); scan(); }
+}
+// Prices update on their own. This only picks up whatever is newest.
+async function load() {
+  try {
+    const response = await fetch("/api/market");
+    const market = await response.json();
+    if (!response.ok) throw new Error(market.limit ? "The API's hourly limit is used up, so prices will update shortly." : market.error);
+    state.market = market;
+    showCategory();
+    scan();
+  } catch (error) {
+    $("banners").replaceChildren(el("div", { class: "banner" }, error.message || "Couldn't load the data."));
+  }
+}
+$("search").addEventListener("input", () => { if (state.data) { state.enter = false; renderTable(); } });
+$("hide-falling").addEventListener("click", e => {
+  state.hideFalling = !state.hideFalling;
+  e.currentTarget.setAttribute("aria-pressed", String(state.hideFalling));
+  if (state.data) { state.enter = false; renderTable(); }
+});
+addEventListener("scroll", () => $("nav").classList.toggle("stuck", scrollY > 8), { passive: true });
+
+const logo = svg("svg", { viewBox: "0 0 9 9", "shape-rendering": "crispEdges", "aria-hidden": "true" });
+LEAF.forEach((line, y) => [...line].forEach((cell, x) => {
+  if (cell === "#") logo.append(svg("rect", { x, y, width: 1, height: 1, fill: "currentColor" }));
+}));
+$("brand").prepend(logo);
+
+function capsuleDistance(x, y, [ax, ay, bx, by, radius]) {
+  const dx = bx - ax, dy = by - ay;
+  const along = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(x - ax - along * dx, y - ay - along * dy) - radius;
+}
+function pixelArt({ shape, creases }, scale) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 24 * scale;
+  canvas.height = 26 * scale;
+  const context = canvas.getContext("2d");
+  const inside = (x, y) => shape.some(part => capsuleDistance(x, y, part) <= 0);
+  for (let y = 0; y < 26; y++) {
+    for (let x = 0; x < 24; x++) {
+      let color = null;
+      if (!inside(x, y)) {
+        if (inside(x + 1, y) || inside(x - 1, y) || inside(x, y + 1) || inside(x, y - 1)) color = "#1b2230";
+      } else if (creases.some(line => capsuleDistance(x, y, [...line, 0.4]) <= 0)) color = "#b4c6d9";
+      else if (!inside(x + 1, y + 1)) color = "#a7bdd4";
+      else if (!inside(x + 2, y + 2)) color = "#d3e1ee";
+      else color = "#ffffff";
+      if (color) {
+        context.fillStyle = color;
+        context.fillRect(x * scale, y * scale, scale, scale);
+      }
+    }
+  }
+  return canvas.toDataURL("image/png");
+}
+// The fingertip is the click point, and it stays put when the hand opens on a click.
+function gloveCursor(art) {
+  const sharp = `-webkit-image-set(url("${pixelArt(art, 1)}") 1x, url("${pixelArt(art, 2)}") 2x) 2 1, auto`;
+  return CSS.supports("cursor", sharp) ? sharp : `url("${pixelArt(art, 1)}") 2 1, auto`;
+}
+document.documentElement.style.setProperty("--glove", gloveCursor(GLOVE));
+document.documentElement.style.setProperty("--glove-press", gloveCursor(GLOVE_OPEN));
+
+setInterval(load, 5 * 60 * 1000);
+requestAnimationFrame(animateHalos);
+renderTabs();
+load();
+</script>
+</body>
+</html>

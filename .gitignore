@@ -1,0 +1,16 @@
+.env
+data/
+reports/
+__pycache__/
+node_modules/
+.vercel
+.env*
+!.env.example
+
+# Kept out of git (2026-12-17): API data must not be republished (maplestory.market terms, docs/compliance.md),
+# design variants are rebuildable, promo videos are large.
+design/fixtures/
+variants/
+promo/*.mp4
+web/dist/
+.DS_Store

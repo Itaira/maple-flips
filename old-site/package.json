@@ -1,0 +1,5 @@
+{
+  "name": "maple-flips",
+  "private": true,
+  "dependencies": { "@vercel/functions": "^3.0.0" }
+}
